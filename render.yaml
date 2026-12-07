@@ -1,0 +1,13 @@
+# Render blueprint: one web service built from the Dockerfile.
+# Set ORS_API_KEY in the Render dashboard (it is not stored in this file).
+services:
+  - type: web
+    name: headwind
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: ORS_API_KEY
+        sync: false
