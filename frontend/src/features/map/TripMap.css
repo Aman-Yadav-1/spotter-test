@@ -1,0 +1,221 @@
+.trip-map {
+  position: absolute;
+  inset: 0;
+  background: #e9ebe6;
+}
+
+/* Truck position on the selected route at the slider's time. */
+.truck-marker {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--ink-1);
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 6px rgb(21 25 30 / 18%), 0 2px 6px rgb(0 0 0 / 25%);
+}
+
+/* Floating map chrome */
+.map-legend,
+.time-slider {
+  position: absolute;
+  z-index: 2;
+  background: var(--surface-1);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-float);
+}
+
+.map-legend {
+  top: var(--space-3);
+  left: var(--space-3);
+  max-width: 340px;
+  font-size: var(--text-xs);
+}
+
+.map-legend summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-2) var(--space-3);
+  cursor: pointer;
+  list-style: none;
+  font-weight: 600;
+}
+
+.map-legend summary::-webkit-details-marker {
+  display: none;
+}
+
+.map-legend summary > span::after {
+  content: ' ▾';
+  color: var(--ink-3);
+}
+
+.map-legend[open] summary > span::after {
+  content: ' ▴';
+}
+
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.switch input {
+  accent-color: var(--ink-1);
+  margin: 0;
+}
+
+.map-legend table {
+  width: 100%;
+  margin: 0 var(--space-3);
+  width: calc(100% - 2 * var(--space-3));
+  border-collapse: collapse;
+}
+
+.map-legend th,
+.map-legend td {
+  padding: 3px var(--space-2) 3px 0;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.map-legend thead th {
+  color: var(--ink-3);
+  font-weight: 500;
+}
+
+.map-legend tbody th {
+  font-weight: 600;
+}
+
+.map-legend tbody th i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 2px;
+}
+
+.map-legend p {
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  color: var(--ink-3);
+  white-space: normal;
+}
+
+/* Time slider */
+.time-slider {
+  left: 50%;
+  bottom: var(--space-5);
+  transform: translateX(-50%);
+  width: min(640px, calc(100% - 2 * var(--space-4)));
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+}
+
+.time-slider__play {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink-1);
+  color: #fff;
+}
+
+.time-slider__track {
+  display: grid;
+  gap: 2px;
+}
+
+.time-slider__labels {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-size: var(--text-xs);
+  color: var(--ink-2);
+}
+
+.time-slider__labels strong {
+  color: var(--ink-1);
+}
+
+.time-slider input[type='range'] {
+  width: 100%;
+  margin: 0;
+  accent-color: var(--ink-1);
+}
+
+.time-slider__ticks {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.6875rem;
+  color: var(--ink-3);
+}
+
+.time-slider__status {
+  position: absolute;
+  right: var(--space-4);
+  top: -22px;
+  font-size: var(--text-xs);
+  color: var(--ink-2);
+}
+
+.time-slider__status.is-error {
+  color: var(--danger-ink);
+}
+
+/* Checkpoint popup */
+.maplibregl-popup-content {
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-float);
+  font-family: var(--font-sans);
+}
+
+.cp-popup {
+  display: grid;
+  gap: 2px;
+  font-size: var(--text-xs);
+  color: var(--ink-2);
+}
+
+.cp-popup__head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-sm);
+  color: var(--ink-1);
+}
+
+.cp-popup__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.cp-popup__meta {
+  margin-left: auto;
+  font-size: var(--text-xs);
+  color: var(--ink-3);
+}
+
+.cp-popup__why {
+  color: var(--ink-1);
+}
+
+@media (max-width: 820px) {
+  .map-legend {
+    max-width: calc(100% - 64px);
+  }
+
+  .time-slider {
+    bottom: var(--space-3);
+  }
+}
