@@ -17,6 +17,10 @@ from .errors import UpstreamError
 
 log = logging.getLogger(__name__)
 
+# Paths on HeiGIT's unified API host (settings.ORS_BASE_URL).
+DIRECTIONS_PATH = "/openrouteservice/v2/directions/driving-hgv/geojson"
+GEOCODE_PATH = "/pelias/v1/autocomplete"
+
 ROUTE_CACHE_S = 15 * 60
 GEOCODE_CACHE_S = 24 * 60 * 60
 LB_PER_TONNE = 2204.62
@@ -51,7 +55,7 @@ class OrsClient:
             return hit
         data = self._request(
             "GET",
-            "/geocode/autocomplete",
+            GEOCODE_PATH,
             params={"text": text, "size": size, "layers": "locality,address,venue,county,region"},
         )
         places = [
@@ -98,7 +102,7 @@ class OrsClient:
         key = _cache_key("directions", body)
         if (hit := cache.get(key)) is not None:
             return hit
-        data = self._request("POST", "/v2/directions/driving-hgv/geojson", json=body)
+        data = self._request("POST", DIRECTIONS_PATH, json=body)
         routes = [parse_feature(f) for f in data.get("features", [])]
         cache.set(key, routes, ROUTE_CACHE_S)
         return routes

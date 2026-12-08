@@ -82,7 +82,8 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # Third-party APIs
 ORS_API_KEY = os.environ.get("ORS_API_KEY", "")
-ORS_BASE_URL = os.environ.get("ORS_BASE_URL", "https://api.openrouteservice.org")
+# api.openrouteservice.org was retired on 2026-11-24; HeiGIT now serves ORS here.
+ORS_BASE_URL = os.environ.get("ORS_BASE_URL", "https://api.heigit.org")
 OPEN_METEO_URL = os.environ.get("OPEN_METEO_URL", "https://api.open-meteo.com/v1/forecast")
 HTTP_TIMEOUT_S = float(os.environ.get("HTTP_TIMEOUT_S", "25"))
 

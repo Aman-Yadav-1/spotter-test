@@ -4,7 +4,7 @@ Headwind helps a truck driver pick the safest route. Enter an origin, a destinat
 
 - **Backend:** Django + Django REST Framework. The app is stateless, so there is no database.
 - **Frontend:** React + TypeScript (Vite), with MapLibre GL for the map.
-- **APIs:** [OpenRouteService](https://openrouteservice.org) for truck routing and geocoding, and [Open-Meteo](https://open-meteo.com) for hourly forecasts.
+- **APIs:** [OpenRouteService](https://openrouteservice.org) for truck routing and geocoding (served from `api.heigit.org`, since `api.openrouteservice.org` was retired in November 2026), and [Open-Meteo](https://open-meteo.com) for hourly forecasts.
 
 ## What it does
 
