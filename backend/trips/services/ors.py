@@ -20,6 +20,7 @@ log = logging.getLogger(__name__)
 # Paths on HeiGIT's unified API host (settings.ORS_BASE_URL).
 DIRECTIONS_PATH = "/openrouteservice/v2/directions/driving-hgv/geojson"
 GEOCODE_PATH = "/pelias/v1/autocomplete"
+ACCEPT = "application/json, application/geo+json"
 
 ROUTE_CACHE_S = 15 * 60
 GEOCODE_CACHE_S = 24 * 60 * 60
@@ -116,7 +117,9 @@ class OrsClient:
             resp = self.session.request(
                 method,
                 self.base_url + path,
-                headers={"Authorization": self.api_key, "Accept": "application/json"},
+                # api.heigit.org negotiates strictly: the /geojson directions
+                # endpoint answers 406 unless geo+json is acceptable.
+                headers={"Authorization": self.api_key, "Accept": ACCEPT},
                 timeout=settings.HTTP_TIMEOUT_S,
                 **kwargs,
             )

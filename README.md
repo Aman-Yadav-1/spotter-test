@@ -10,7 +10,7 @@ Headwind helps a truck driver pick the safest route. Enter an origin, a destinat
 
 | Requirement | How it's handled |
 |---|---|
-| 3 route options | Uses ORS's `driving-hgv` profile with the truck's gross weight as a restriction. ORS only returns alternatives for trips under 100 km, so longer trips get detours forced through via points either side of the direct line. Near-duplicates and routes that are too slow are dropped (see [`route_options.py`](backend/trips/services/route_options.py)). |
+| 3 route options | Uses ORS's `driving-hgv` profile with the truck's gross weight as a restriction. ORS only returns alternatives for trips under 100 km, so longer trips get detours forced through via points either side of the direct line. When a via point lands off the main road, the out-and-back trip to reach it is cut from the route. Near-duplicates and routes that are too slow are dropped (see [`route_options.py`](backend/trips/services/route_options.py)). |
 | Sample every 10 / 25 / 50 mi | Spacing is chosen from trip length: up to 150 mi → 10, up to 600 mi → 25, longer → 50. All three routes use the same spacing so their mileage totals are comparable. |
 | Weather at the ETA | Each checkpoint's ETA comes from the routing engine's own per-step durations, spread over the route geometry. ETAs therefore reflect slow city streets and fast interstate stretches, not one average speed. The nearest forecast hour is used. |
 | Risk rules | Implemented and tested in [`risk.py`](backend/trips/domain/risk.py) (wind, rain, snow, plus the load rules). |

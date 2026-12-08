@@ -35,6 +35,12 @@ MAX_OVERLAP = 0.8
 # Detours that take this much longer than the fastest route aren't worth offering.
 MAX_DURATION_RATIO = 1.6
 OVERLAP_CELL_DEG = 0.05
+# A route that comes back to where it was this many miles earlier has made a detour.
+MIN_SPUR_MI = 15
+# Out and back on a divided highway runs on opposite carriageways, so "the same
+# place" has to allow for the median.
+SPUR_JOIN_MI = 0.15
+SPUR_CELL_DEG = 0.004  # join-search grid; a cell is >= SPUR_JOIN_MI wide up to ~50°N
 
 
 def build_route_options(client: OrsClient, origin: LatLon, destination: LatLon, cargo_lb: float) -> list[Route]:
@@ -64,6 +70,7 @@ def build_route_options(client: OrsClient, origin: LatLon, destination: LatLon, 
         except (UpstreamError, IndexError) as exc:
             log.info("Via-point alternative %s skipped: %s", via, exc)
             continue
+        candidate = _remove_spurs(candidate)
         if candidate.duration_s > fastest_s * MAX_DURATION_RATIO:
             continue
         if _has_backtrack(candidate):
@@ -92,8 +99,59 @@ def _overlap(a: Route, b: Route) -> float:
     return len(ca & cb) / max(1, min(len(ca), len(cb)))
 
 
+def _remove_spurs(route: Route) -> Route:
+    """Cut the out-and-back detour a route makes to reach its via point.
+
+    The via point only exists to push the route into another corridor. When it
+    lands off the main road, ORS drives out to it and back the same way. Where the
+    route returns within SPUR_JOIN_MI of a point it passed at least MIN_SPUR_MI
+    earlier, everything in between is dropped, so the corridor is kept without
+    the pointless detour.
+    """
+    pts, miles = route.points, route.cum_miles
+    kept: list[int] = []  # indices into route.points
+    grid: dict[tuple[int, int], list[int]] = {}  # cell -> positions in `kept`, ascending
+
+    def cell(p: LatLon) -> tuple[int, int]:
+        return int(p[0] // SPUR_CELL_DEG), int(p[1] // SPUR_CELL_DEG)
+
+    for j, p in enumerate(pts):
+        cy, cx = cell(p)
+        join = None
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1):
+                for pos in grid.get((cy + dy, cx + dx), ()):
+                    i = kept[pos]
+                    if miles[j] - miles[i] < MIN_SPUR_MI:
+                        break  # positions ascend, so later ones are closer still
+                    if haversine_mi(pts[i], p) <= SPUR_JOIN_MI and (join is None or pos < join):
+                        join = pos
+                        break
+        if join is not None:
+            for i in kept[join + 1 :]:
+                grid[cell(pts[i])].pop()
+            del kept[join + 1 :]
+        kept.append(j)
+        grid.setdefault((cy, cx), []).append(len(kept) - 1)
+
+    if len(kept) == len(pts):
+        return route
+
+    secs = route.cum_seconds
+    new_miles, new_secs = [0.0], [0.0]
+    for a, b in zip(kept, kept[1:]):
+        if b == a + 1:
+            new_miles.append(new_miles[-1] + miles[b] - miles[a])
+            new_secs.append(new_secs[-1] + secs[b] - secs[a])
+        else:  # the join: a short hop, at most SPUR_JOIN_MI
+            new_miles.append(new_miles[-1] + haversine_mi(pts[a], pts[b]))
+            new_secs.append(new_secs[-1])
+    log.info("Removed %.0f mi of out-and-back detour", route.distance_mi - new_miles[-1])
+    return Route(points=[pts[k] for k in kept], cum_miles=new_miles, cum_seconds=new_secs, roads=route.roads)
+
+
 def _has_backtrack(route: Route) -> bool:
-    """A via point snapped onto a dead-end road produces an out-and-back spur.
+    """Backstop for detours _remove_spurs can't splice, e.g. returning on a parallel road.
 
     Detect it by the route passing the same road cell twice, far apart in time.
     """
@@ -101,7 +159,7 @@ def _has_backtrack(route: Route) -> bool:
     for (lat, lon), mile in zip(route.points, route.cum_miles):
         cell = (int(lat // OVERLAP_CELL_DEG), int(lon // OVERLAP_CELL_DEG))
         first = seen.setdefault(cell, mile)
-        if mile - first > 15:
+        if mile - first > MIN_SPUR_MI:
             return True
     return False
 
